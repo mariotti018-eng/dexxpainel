@@ -172,6 +172,35 @@
         }
 
         .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; }
+                .status-firebase {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #444;
+            background: rgba(255, 255, 255, 0.05);
+            color: #aaa;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .status-firebase.online {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #34d399;
+        }
+        .status-firebase.offline {
+            background: rgba(220, 38, 38, 0.15);
+            border: 1px solid rgba(220, 38, 38, 0.5);
+            color: #f87171;
+        }
+
 
         /* DASHBOARD COM TEXTURA FIBRA DE CARBONO + DETALHES DOURADOS */
         #dashboard {
@@ -251,9 +280,9 @@
         }
 
         /* BANNER TOPO ESTICADO E ENQUADRADO NA LARGURA CERTA */
-        .top-banner-wrapper {
+                .top-banner-wrapper {
             width: 100%;
-            height: 165px;
+            height: auto;
             border-radius: 12px;
             overflow: hidden;
             border: 1px solid var(--border);
@@ -263,9 +292,9 @@
         }
         .top-banner-wrapper img {
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 46%;
+            height: auto;
+            max-height: 220px;
+            object-fit: contain;
             display: block;
         }
 
@@ -519,7 +548,11 @@
                 </div>
                 <ul class="nav-menu" id="nav-menu"></ul>
             </div>
-            <button class="btn btn-red" onclick="sair()">Sair</button>
+                       <div>
+                <div id="statusFirebase" class="status-firebase">☁️ Conectando...</div>
+                <button class="btn btn-red" onclick="sair()">Sair</button>
+            </div>
+
         </div>
 
         <div class="main-content">
@@ -734,7 +767,21 @@
             firebase.initializeApp(firebaseConfig);
             db = firebase.database();
             usandoFirebase = true;
+
+        const statusEl = document.getElementById("statusFirebase");
+        if (statusEl) {
+            db.ref(".info/connected").on("value", (snap) => {
+                if (snap.val() === true) {
+                    statusEl.className = "status-firebase online";
+                    statusEl.innerHTML = "☁️ Sincronizado";
+                } else {
+                    statusEl.className = "status-firebase offline";
+                    statusEl.innerHTML = "⚠️ Offline";
+                }
+            });
         }
+    }
+
 
         // =====================================================================
         // 2. DADOS DOS BANCOS PIX (NUBANK E INTER)
