@@ -3,8 +3,8 @@
 // =====================================================================
 const firebaseConfig = {
     apiKey: "AIzaSyBPAvU9bZHSbF1_GVmeNNptsLHTt2EWVxw",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
+    authDomain: "lgcontas-fd1fd" + ".firebaseapp.com",
+    databaseURL: "https://" + "lgcontas-fd1fd-default-rtdb" + ".firebaseio.com",
     projectId: "lgcontas-fd1fd",
     storageBucket: "lgcontas-fd1fd.firebasestorage.app",
     messagingSenderId: "1040928505409",
