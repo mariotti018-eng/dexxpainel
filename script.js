@@ -487,3 +487,27 @@ function atualizarInterface() {
             <td><span class="badge badge-active"><span class="dot dot-green"></span>Ativa</span></td>
             <td><button class="btn btn-red btn-sm" onclick="limitarConta(${c.id})">Marcar Limitada</button></td>
         </tr>
+    `).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Nenhuma conta ativa no momento.</td></tr>';
+
+    document.getElementById('tabela-historico').innerHTML = contasCompradas.map(c => `
+        <tr>
+            <td>${c.data}</td>
+            <td><strong>${c.site}</strong></td>
+            <td>${renderBadgeLimite(c.limite)}</td>
+            <td>${c.user}</td>
+            <td>${c.email}</td>
+            <td>${c.statusConta === 'ativa' ? '<span class="badge badge-active"><span class="dot dot-green"></span>Ativa</span>' : '<span class="badge badge-limited"><span class="dot dot-red"></span>Limitada</span>'}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Histórico vazio.</td></tr>';
+
+    document.getElementById('tabela-pagamentos').innerHTML = contasCompradas.map(c => `
+        <tr>
+            <td>${c.data}</td>
+            <td><strong>${c.site}</strong></td>
+            <td>${renderBadgeLimite(c.limite)}</td>
+            <td>${c.user}</td>
+            <td>${c.statusPagamento === 'pendente' ? '<span class="badge badge-pending">Pagamento Pendente</span>' : '<span class="badge badge-paid">Pago</span>'}</td>
+            <td>${c.statusPagamento === 'pendente' ? `<button class="btn btn-sm" onclick="abrirModalPagamento(${c.id})">Pagar</button>` : '<span style="color:var(--text-muted); font-size:13px;">Concluído</span>'}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nenhum pagamento registrado.</td></tr>';
+}
