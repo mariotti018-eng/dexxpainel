@@ -147,6 +147,8 @@ function tocarSomAlerta() {
     }
 }
 
+let timerBannerCodigo;
+
 function dispararAlertaNovoCodigo(item) {
     tocarSomAlerta();
 
@@ -159,8 +161,14 @@ function dispararAlertaNovoCodigo(item) {
         document.getElementById('live-code-email').innerText = item.destinatario || 'Desconhecido';
         document.getElementById('live-code-val').innerText = item.codigo || '---';
         banner.style.display = 'flex';
+
+        clearTimeout(timerBannerCodigo);
+        timerBannerCodigo = setTimeout(() => {
+            banner.style.display = 'none';
+        }, 6000);
     }
 }
+
 
 function testarAlertaSonoro() {
     dispararAlertaNovoCodigo({
@@ -239,9 +247,6 @@ function iniciarPainel() {
         navMenu.innerHTML = `
             <li class="nav-item active" onclick="mudarAba('sec-gerar', this)">Gerar Conta</li>
             <li class="nav-item" onclick="mudarAba('sec-ativas', this)">Contas Ativas</li>
-            <li class="nav-item" onclick="mudarAba('sec-notificacoes', this)">
-                🔔 Notificações <span id="bell-count" class="bell-badge" style="display:none;">0</span>
-            </li>
             <li class="nav-item" onclick="mudarAba('sec-historico', this)">Histórico</li>
             <li class="nav-item" onclick="mudarAba('sec-pagamentos', this)">Pagamentos</li>
         `;
@@ -281,8 +286,7 @@ function mudarAba(idSecao, elementoMenu) {
 // =====================================================================
 function adicionarEstoque() {
     const site = document.getElementById('admin-site').value;
-    const limite = document.getElementById('admin-limite').value;
-    const user = document.getElementById('admin-user').value.trim();
+      const user = document.getElementById('admin-user').value.trim();
     const pass = document.getElementById('admin-pass').value.trim();
     const email = document.getElementById('admin-email').value.trim().toLowerCase();
     const emailPass = document.getElementById('admin-emailpass').value.trim();
@@ -457,29 +461,26 @@ function atualizarInterface() {
     document.getElementById('tabela-estoque-admin').innerHTML = estoque.map(c => `
         <tr>
             <td><strong>${c.site}</strong></td>
-            <td>${renderBadgeLimite(c.limite)}</td>
             <td>${c.user}</td>
             <td>${c.email}</td>
             <td><button class="btn btn-red btn-sm" onclick="removerEstoque(${c.id})">Excluir</button></td>
         </tr>
-    `).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Estoque zerado. Nenhuma conta disponível.</td></tr>';
+    `).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--text-muted);">Estoque zerado. Nenhuma conta disponível.</td></tr>';
 
     document.getElementById('tabela-admin-geral').innerHTML = contasCompradas.map(c => `
         <tr>
             <td>${c.data}</td>
             <td><strong>${c.site}</strong></td>
-            <td>${renderBadgeLimite(c.limite)}</td>
             <td>${c.user}</td>
             <td>${c.statusConta === 'ativa' ? '<span class="badge badge-active"><span class="dot dot-green"></span>Ativa</span>' : '<span class="badge badge-limited"><span class="dot dot-red"></span>Limitada</span>'}</td>
             <td>${c.statusPagamento === 'pendente' ? '<span class="badge badge-pending">Pendente</span>' : '<span class="badge badge-paid">Pago</span>'}</td>
         </tr>
-    `).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nenhuma conta retirada ainda.</td></tr>';
+    `).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nenhuma conta retirada ainda.</td></tr>';
 
     const ativas = contasCompradas.filter(c => c.statusConta === 'ativa');
     document.getElementById('tabela-ativas').innerHTML = ativas.map(c => `
         <tr>
             <td><strong>${c.site}</strong></td>
-            <td>${renderBadgeLimite(c.limite)}</td>
             <td>${c.user}</td>
             <td>${c.pass}</td>
             <td>${c.email}</td>
@@ -487,27 +488,25 @@ function atualizarInterface() {
             <td><span class="badge badge-active"><span class="dot dot-green"></span>Ativa</span></td>
             <td><button class="btn btn-red btn-sm" onclick="limitarConta(${c.id})">Marcar Limitada</button></td>
         </tr>
-    `).join('') || '<tr><td colspan="8" style="text-align:center; color:var(--text-muted);">Nenhuma conta ativa no momento.</td></tr>';
+    `).join('') || '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Nenhuma conta ativa no momento.</td></tr>';
 
     document.getElementById('tabela-historico').innerHTML = contasCompradas.map(c => `
         <tr>
             <td>${c.data}</td>
             <td><strong>${c.site}</strong></td>
-            <td>${renderBadgeLimite(c.limite)}</td>
             <td>${c.user}</td>
             <td>${c.email}</td>
             <td>${c.statusConta === 'ativa' ? '<span class="badge badge-active"><span class="dot dot-green"></span>Ativa</span>' : '<span class="badge badge-limited"><span class="dot dot-red"></span>Limitada</span>'}</td>
         </tr>
-    `).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Histórico vazio.</td></tr>';
+    `).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Histórico vazio.</td></tr>';
 
     document.getElementById('tabela-pagamentos').innerHTML = contasCompradas.map(c => `
         <tr>
             <td>${c.data}</td>
             <td><strong>${c.site}</strong></td>
-            <td>${renderBadgeLimite(c.limite)}</td>
             <td>${c.user}</td>
             <td>${c.statusPagamento === 'pendente' ? '<span class="badge badge-pending">Pagamento Pendente</span>' : '<span class="badge badge-paid">Pago</span>'}</td>
             <td>${c.statusPagamento === 'pendente' ? `<button class="btn btn-sm" onclick="abrirModalPagamento(${c.id})">Pagar</button>` : '<span style="color:var(--text-muted); font-size:13px;">Concluído</span>'}</td>
         </tr>
-    `).join('') || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Nenhum pagamento registrado.</td></tr>';
+    `).join('') || '<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">Nenhum pagamento registrado.</td></tr>';
 }

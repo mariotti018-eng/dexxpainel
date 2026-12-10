@@ -502,3 +502,17 @@
             border: 1px solid var(--border);
             color: var(--gold-light);
         }
+        .live-code-alert {
+    position: fixed;
+    bottom: 20px;
+    right: 22px;
+    z-index: 9999;
+    background: var(--bg-card);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+}
