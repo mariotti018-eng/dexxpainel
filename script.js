@@ -82,11 +82,9 @@ if (usandoFirebase) {
         if (lista.length > 0) {
             const maisRecente = lista[0];
             if (ultimoCodigoNotificadoId && maisRecente.firebaseKey !== ultimoCodigoNotificadoId) {
-                if (usuarioAtual === 'lg') {
                     dispararAlertaNovoCodigo(maisRecente);
                     naoLidas++;
                 }
-            }
             ultimoCodigoNotificadoId = maisRecente.firebaseKey;
             localStorage.setItem('dexx_ultimo_codigo_id', ultimoCodigoNotificadoId);
         }
@@ -147,27 +145,6 @@ function tocarSomAlerta() {
     }
 }
 
-let timerBannerCodigo;
-
-function dispararAlertaNovoCodigo(item) {
-    tocarSomAlerta();
-
-    if (item.codigo && navigator.clipboard) {
-        navigator.clipboard.writeText(item.codigo).catch(() => {});
-    }
-
-    const banner = document.getElementById('live-code-banner');
-    if (banner) {
-        document.getElementById('live-code-email').innerText = item.destinatario || 'Desconhecido';
-        document.getElementById('live-code-val').innerText = item.codigo || '---';
-        banner.style.display = 'flex';
-
-        clearTimeout(timerBannerCodigo);
-        timerBannerCodigo = setTimeout(() => {
-            banner.style.display = 'none';
-        }, 6000);
-    }
-}
 
 
 function testarAlertaSonoro() {
@@ -296,7 +273,7 @@ function adicionarEstoque() {
         return;
     }
 
-    estoque.push({ id: Date.now(), site, limite, user, pass, email, emailPass });
+    estoque.push({ id: Date.now(), site, user, pass, email, emailPass });
     salvarDados();
 
     document.getElementById('admin-user').value = '';
@@ -316,28 +293,22 @@ function removerEstoque(id) {
 // =====================================================================
 function gerarConta() {
     const siteEscolhido = document.getElementById('select-site-gerar').value;
-    const limiteEscolhido = document.getElementById('select-limite-gerar').value;
     const msg = document.getElementById('gerar-msg');
     const resultBox = document.getElementById('generated-result');
 
-    const index = estoque.findIndex(c => {
-        const bateSite = c.site === siteEscolhido;
-        const limiteConta = c.limite || '$150';
-        const bateLimite = (limiteEscolhido === 'todos') || (limiteConta === limiteEscolhido);
-        return bateSite && bateLimite;
-    });
+    const index = estoque.findIndex(c => c.site === siteEscolhido);
 
     if (index === -1) {
         msg.style.color = "#f87171";
-        msg.innerText = `Sem estoque disponível para ${siteEscolhido} (${limiteEscolhido === 'todos' ? 'qualquer limite' : 'Limite ' + limiteEscolhido}) no momento.`;
+        msg.innerText = `Sem estoque disponível para ${siteEscolhido}`;
         resultBox.style.display = 'none';
         return;
     }
 
+
     const contaPegada = estoque.splice(index, 1)[0];
     const registroCompra = {
         ...contaPegada,
-        limite: contaPegada.limite || '$150',
         data: new Date().toLocaleDateString('pt-BR'),
         statusConta: 'ativa',
         statusPagamento: 'pendente'
